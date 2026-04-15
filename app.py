@@ -1,8 +1,10 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, make_response
 from functools import wraps
 import json
 import os
 import shutil
+import csv
+from io import StringIO
 from datetime import datetime
 
 app = Flask(__name__)
@@ -565,6 +567,83 @@ def employee_sales_log():
         book_query=book_query,
         author_query=author_query,
     )
+
+
+@app.route("/export-sales-report")
+@login_required("employee")
+def export_sales_report():
+    sales = load_sales_log()
+    books = get_books()
+
+    output = StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "Order Number",
+        "Sale Date",
+        "Customer Name",
+        "Employee Name",
+        "Book Title",
+        "Author",
+        "Quantity",
+        "Price",
+        "Subtotal"
+    ])
+
+    title_to_author = {book["title"]: book["author"] for book in books}
+
+    for sale in sales:
+        for item in sale.get("items", []):
+            title = item.get("title", "")
+            writer.writerow([
+                sale.get("order_number", ""),
+                sale.get("sale_date", ""),
+                sale.get("customer_name", ""),
+                sale.get("employee_name", ""),
+                title,
+                title_to_author.get(title, "Unknown Author"),
+                item.get("quantity", 0),
+                item.get("price", 0),
+                item.get("subtotal", 0),
+            ])
+
+    response = make_response(output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=sales_report.csv"
+    response.headers["Content-type"] = "text/csv"
+    return response
+
+
+@app.route("/export-inventory-report")
+@login_required("employee")
+def export_inventory_report():
+    books = get_books()
+
+    output = StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "Book ID",
+        "Title",
+        "Author",
+        "Category",
+        "Price",
+        "Inventory"
+    ])
+
+    for book in books:
+        writer.writerow([
+            book.get("id", ""),
+            book.get("title", ""),
+            book.get("author", ""),
+            book.get("category", ""),
+            book.get("price", 0),
+            book.get("inventory", 0),
+        ])
+
+    response = make_response(output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=inventory_report.csv"
+    response.headers["Content-type"] = "text/csv"
+    return response
 
 
 @app.route("/employee-add-sale", methods=["GET", "POST"])
