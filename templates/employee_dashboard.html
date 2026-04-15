@@ -244,6 +244,7 @@
 
             <div class="employee-actions">
                 <a href="/">Return to customer storefront</a>
+                <a href="{{ url_for('export_inventory_report') }}">Export Inventory Report (CSV)</a>
 
                 <form method="POST" action="/restore-backup">
                     <input type="hidden" name="employee_name" value="{{ employee_name }}" />
