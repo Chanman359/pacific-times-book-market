@@ -136,13 +136,34 @@
             padding: 14px 10px;
             border-bottom: 1px solid #ececf3;
             font-size: 14px;
-            vertical-align: top;
+            vertical-align: middle;
         }
 
         th {
             font-size: 15px;
             font-weight: 700;
             color: #214fd1;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .status-in-stock {
+            background: #16c04d;
+        }
+
+        .status-low-stock {
+            background: #ff3131;
+        }
+
+        .status-out-stock {
+            background: #6b7280;
         }
 
         @media (max-width: 700px) {
@@ -169,6 +190,11 @@
             .ribbon-button {
                 width: 100%;
                 text-align: center;
+            }
+
+            th, td {
+                font-size: 13px;
+                padding: 10px 6px;
             }
         }
     </style>
@@ -213,6 +239,7 @@
                         <th>Category</th>
                         <th>Price</th>
                         <th>Inventory</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -224,10 +251,19 @@
                         <td>{{ book.category }}</td>
                         <td>${{ "%.2f"|format(book.price) }}</td>
                         <td>{{ book.inventory }}</td>
+                        <td>
+                            {% if book.inventory == 0 %}
+                                <span class="status-badge status-out-stock">Out of Stock</span>
+                            {% elif book.inventory <= 5 %}
+                                <span class="status-badge status-low-stock">Low Stock</span>
+                            {% else %}
+                                <span class="status-badge status-in-stock">In Stock</span>
+                            {% endif %}
+                        </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="6">No inventory records found.</td>
+                        <td colspan="7">No inventory records found.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
